@@ -1,0 +1,260 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Modern Responsive Navigation</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .nav-item {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.3s ease;
+        }
+
+        .nav-item::before {
+            content: "";
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 0;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 25%, #f093fb 50%, #f5576c 75%, #4facfe 100%);
+            z-index: -1;
+            border-radius: 20px;
+            transition: 0.3s ease;
+        }
+
+        .nav-item:hover::before,
+        .nav-item.active::before {
+            height: 100%;
+        }
+
+        .nav-item:hover,
+        .nav-item.active {
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-gradient {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            transition: all 0.3s ease;
+            border: none;
+            color: white;
+            font-weight: 500;
+        }
+
+        .btn-gradient:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .mobile-menu {
+            transition: transform 0.3s ease-in-out, opacity 0.3s ease;
+            transform: translateX(100%);
+        }
+
+        .mobile-menu.open {
+            transform: translateX(0);
+        }
+
+        .overlay {
+            transition: opacity 0.3s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .overlay.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        @media (max-width: 640px) {
+            h1 {
+                font-size: 2rem !important;
+            }
+        }
+
+        @media (min-width: 641px) and (max-width: 768px) {
+            h1 {
+                font-size: 2.5rem !important;
+            }
+        }
+    </style>
+</head>
+<body class="w-full h-screen bg-gradient-to-tr from-[#1d0326] to-[#19011d]">
+    
+    <header class="fixed top-0 left-0 w-full bg-[#1d0326] backdrop-blur-md border-b-[1px] border-[#ffd90055] z-50">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex items-center justify-between h-[70px] md:h-[80px]">
+                
+                <div class="flex-shrink-0">
+                    <div class="text-white font-bold text-xl sm:text-2xl bg-gradient-to-r from-purple-400 to-pink-400 bg-clip-text text-transparent">
+                        Brand
+                    </div>
+                </div>
+
+                <ul class="hidden lg:flex items-center gap-1 xl:gap-2 text-white/80">
+                    <li class="nav-item rounded-lg cursor-pointer px-4 xl:px-5 py-2 font-medium" data-nav="home">Home</li>
+                    <li class="nav-item rounded-lg cursor-pointer px-4 xl:px-5 py-2 font-medium" data-nav="services">Services</li>
+                    <li class="nav-item rounded-lg cursor-pointer px-4 xl:px-5 py-2 font-medium" data-nav="projects">Projects</li>
+                    <li class="nav-item rounded-lg cursor-pointer px-4 xl:px-5 py-2 font-medium" data-nav="about">About</li>
+                    <li class="nav-item rounded-lg cursor-pointer px-4 xl:px-5 py-2 font-medium" data-nav="contact">Contact</li>
+                </ul>
+
+                <div class="hidden lg:flex items-center gap-3">
+                    <button class="px-5 py-2 btn-gradient rounded-lg" type="button">Log in</button>
+                    <button class="px-5 py-2 bg-transparent border-2 border-purple-500 text-white rounded-lg hover:bg-purple-500 transition-all duration-300" type="button">Sign up</button>
+                    <h1 class="font-serif text-lg text-yellow-400">User Name</h1>
+                    <div class="w-[40px] h-[40px] border-2 border-[#ffd90055] rounded-full overflow-hidden cursor-pointer transition-transform hover:scale-105">
+                        <img class="w-full h-full object-cover" src="" alt="">
+                    </div>
+                </div>
+
+                <button id="menuBtn" class="lg:hidden text-white text-2xl p-2 hover:bg-white/10 rounded-lg transition-all">
+                    <i class="fas fa-bars"></i>
+                </button>
+
+                <div class="hidden md:flex lg:hidden items-center gap-2">
+                    <button class="px-4 py-1.5 btn-gradient rounded-lg text-sm" type="button">Log in</button>
+                    <button class="px-4 py-1.5 bg-transparent border-2 border-purple-500 text-white rounded-lg hover:bg-purple-500 transition-all duration-300 text-sm" type="button">Sign up</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div id="overlay" class="overlay fixed inset-0 bg-black/70 z-40 lg:hidden"></div>
+
+    <div id="mobileMenu" class="mobile-menu fixed top-0 right-0 w-80 h-full bg-gradient-to-b from-[#1d0326] to-[#19011d] shadow-2xl z-50 lg:hidden">
+        <div class="p-6">
+            <div class="flex justify-end mb-8">
+                <button id="closeMenuBtn" class="text-white text-2xl p-2 hover:bg-white/10 rounded-lg transition-all">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+
+            <div class="flex flex-col items-center mb-8">
+                <div class="w-24 h-24 border-3 border-[#ffd900d5] rounded-full mb-3">
+                    <img class="w-full h-full rounded-full" src="" alt="">
+                </div>
+                <h1 class="text-yellow-400 font-serif text-sm mt-4">User Name</h1>
+            </div>
+
+            <ul class="space-y-3 mb-8">
+                <li class="nav-item-mobile block px-4 py-3 text-white/80 rounded-lg cursor-pointer hover:bg-white/10 transition-all" data-nav="home">
+                    <i class="fas fa-home mr-3"></i> Home
+                </li>
+                <li class="nav-item-mobile block px-4 py-3 text-white/80 rounded-lg cursor-pointer hover:bg-white/10 transition-all" data-nav="services">
+                    <i class="fas fa-cogs mr-3"></i> Services
+                </li>
+                <li class="nav-item-mobile block px-4 py-3 text-white/80 rounded-lg cursor-pointer hover:bg-white/10 transition-all" data-nav="projects">
+                    <i class="fas fa-project-diagram mr-3"></i> Projects
+                </li>
+                <li class="nav-item-mobile block px-4 py-3 text-white/80 rounded-lg cursor-pointer hover:bg-white/10 transition-all" data-nav="about">
+                    <i class="fas fa-info-circle mr-3"></i> About
+                </li>
+                <li class="nav-item-mobile block px-4 py-3 text-white/80 rounded-lg cursor-pointer hover:bg-white/10 transition-all" data-nav="contact">
+                    <i class="fas fa-envelope mr-3"></i> Contact
+                </li>
+            </ul>
+
+            <div class="space-y-3">
+                <button class="w-full py-3 btn-gradient rounded-lg font-semibold">
+                    Log in
+                </button>
+                <button class="w-full py-3 bg-transparent border-2 border-purple-500 text-white rounded-lg font-semibold hover:bg-purple-500 transition-all duration-300">
+                    Sign up
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <main class="pt-[70px] md:pt-[80px]">
+        <div class="container mx-auto px-4 sm:px-6 lg:px-8 py-12 md:py-20">
+            <div class="text-center text-white max-w-4xl mx-auto">
+                <h1 class="text-3xl sm:text-4xl md:text-5xl lg:text-6xl font-bold mb-4 md:mb-6 bg-gradient-to-r from-purple-400 via-pink-400 to-blue-400 bg-clip-text text-transparent">
+                    Welcome to Our Platform
+                </h1>
+                <p class="text-base sm:text-lg md:text-xl lg:text-2xl text-gray-300 mb-6 md:mb-10 px-4">
+                    Experience the future of web design with our fully responsive navigation
+                </p>
+                <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                    <button class="px-6 sm:px-8 py-2.5 sm:py-3 btn-gradient rounded-lg text-base sm:text-lg font-semibold">
+                        Get Started
+                    </button>
+                    <button class="px-6 sm:px-8 py-2.5 sm:py-3 bg-transparent border-2 border-purple-500 text-white rounded-lg text-base sm:text-lg font-semibold hover:bg-purple-500 transition-all duration-300">
+                        Learn More
+                    </button>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const menuBtn = document.getElementById('menuBtn');
+        const closeMenuBtn = document.getElementById('closeMenuBtn');
+        const mobileMenu = document.getElementById('mobileMenu');
+        const overlay = document.getElementById('overlay');
+        const body = document.body;
+
+        function openMenu() {
+            mobileMenu.classList.add('open');
+            overlay.classList.add('active');
+            body.classList.add('menu-open');
+        }
+
+        function closeMenu() {
+            mobileMenu.classList.remove('open');
+            overlay.classList.remove('active');
+            body.classList.remove('menu-open');
+        }
+
+        menuBtn.addEventListener('click', openMenu);
+        closeMenuBtn.addEventListener('click', closeMenu);
+        overlay.addEventListener('click', closeMenu);
+
+        document.querySelectorAll('.nav-item-mobile').forEach(item => {
+            item.addEventListener('click', () => {
+                closeMenu();
+            });
+        });
+        
+        function setActiveNav(activeId) {
+            document.querySelectorAll('.nav-item').forEach(nav => {
+                if (nav.getAttribute('data-nav') === activeId) {
+                    nav.classList.add('active');
+                } else {
+                    nav.classList.remove('active');
+                }
+            });
+            
+            document.querySelectorAll('.nav-item-mobile').forEach(nav => {
+                if (nav.getAttribute('data-nav') === activeId) {
+                    nav.classList.add('bg-white/10');
+                } else {
+                    nav.classList.remove('bg-white/10');
+                }
+            });
+        }
+
+        document.querySelectorAll('.nav-item, .nav-item-mobile').forEach(item => {
+            item.addEventListener('click', function(e) {
+                const navId = this.getAttribute('data-nav');
+                if (navId) {
+                    e.preventDefault();
+                    setActiveNav(navId);
+                }
+            });
+        });
+
+        setActiveNav('home');
+    </script>
+</body>
+</html>
